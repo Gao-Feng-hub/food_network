@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea"/>
+      <stop offset="100%" style="stop-color:#764ba2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg1)"/>
+  <circle cx="300" cy="300" r="200" fill="#fff" opacity="0.08"/>
+  <circle cx="900" cy="300" r="250" fill="#fff" opacity="0.06"/>
+  <text x="600" y="260" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="52" fill="#fff" font-weight="bold">舌尖上的中国</text>
+  <text x="600" y="320" text-anchor="middle" font-family="Microsoft YaHei,sans-serif" font-size="20" fill="rgba(255,255,255,0.8)">品味千年饮食文化的魅力</text>
+  <text x="300" y="480" text-anchor="middle" font-size="100">🥟</text>
+  <text x="470" y="480" text-anchor="middle" font-size="100">🍚</text>
+  <text x="640" y="480" text-anchor="middle" font-size="100">🥘</text>
+  <text x="810" y="480" text-anchor="middle" font-size="100">🍲</text>
+</svg>

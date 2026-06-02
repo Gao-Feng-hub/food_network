@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 美食探索</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="auth-page">
+
+    <!-- ===== 导航栏 ===== -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="logo" onclick="location.href='../index.html'">
+                <span class="logo-icon">🍳</span>
+                <span class="logo-text">美食探索</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html" class="nav-link">首页</a></li>
+                <li><a href="login.html" class="nav-link">登录</a></li>
+                <li><a href="register.html" class="nav-link active">注册</a></li>
+            </ul>
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===== 注册表单区域 ===== -->
+    <section class="auth-section">
+        <div class="auth-container">
+            <div class="auth-card">
+                <!-- 页面标题 -->
+                <div class="auth-header">
+                    <span class="auth-icon">📝</span>
+                    <h1 class="auth-title">创建账号</h1>
+                    <p class="auth-subtitle">加入美食探索，分享你的美食故事</p>
+                </div>
+
+                <!-- 注册表单 -->
+                <form class="auth-form" id="registerForm">
+                    <!-- 用户名输入 -->
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" id="regUsername" placeholder="请输入用户名（4-20位字母或数字）" required>
+                        <span class="form-error" id="usernameError"></span>
+                    </div>
+                    <!-- 邮箱输入 -->
+                    <div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" id="regEmail" placeholder="请输入邮箱地址" required>
+                        <span class="form-error" id="emailError"></span>
+                    </div>
+                    <!-- 密码输入 -->
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <input type="password" id="regPassword" placeholder="请输入密码（至少6位）" required>
+                        <span class="form-error" id="passwordError"></span>
+                    </div>
+                    <!-- 确认密码 -->
+                    <div class="form-group">
+                        <label class="form-label">确认密码</label>
+                        <input type="password" id="regConfirm" placeholder="请再次输入密码" required>
+                        <span class="form-error" id="confirmError"></span>
+                    </div>
+                    <!-- 提交按钮 -->
+                    <button type="submit" class="btn btn-primary auth-btn">注册</button>
+                </form>
+
+                <!-- 跳转登录 -->
+                <div class="auth-footer">
+                    已有账号？<a href="login.html">立即登录</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* ===== 页面加载完成后执行 ===== */
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ---- DOM 元素引用 ----
+            const registerForm = document.getElementById('registerForm');
+            const regUsername = document.getElementById('regUsername');
+            const regEmail = document.getElementById('regEmail');
+            const regPassword = document.getElementById('regPassword');
+            const regConfirm = document.getElementById('regConfirm');
+            const usernameError = document.getElementById('usernameError');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            const confirmError = document.getElementById('confirmError');
+
+            // ---- 移动端菜单切换 ----
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                menuToggle.classList.toggle('active');
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('active');
+                    menuToggle.classList.remove('active');
+                });
+            });
+
+            /**
+             * 显示指定字段的错误信息
+             * @param {HTMLElement} errorEl - 错误信息元素
+             * @param {string} message - 错误文本
+             */
+            function showError(errorEl, message) {
+                errorEl.textContent = message;
+            }
+
+            /**
+             * 清除指定字段的错误信息
+             * @param {HTMLElement} errorEl - 错误信息元素
+             */
+            function clearError(errorEl) {
+                errorEl.textContent = '';
+            }
+
+            /**
+             * 验证用户名：4-20位字母或数字
+             * @param {string} username - 用户名
+             * @returns {boolean} 是否合法
+             */
+            function validateUsername(username) {
+                return /^[a-zA-Z0-9]{4,20}$/.test(username);
+            }
+
+            /**
+             * 验证邮箱格式
+             * @param {string} email - 邮箱地址
+             * @returns {boolean} 是否合法
+             */
+            function validateEmail(email) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            }
+
+            // ---- 实时输入验证 ----
+            regUsername.addEventListener('input', () => {
+                if (regUsername.value && !validateUsername(regUsername.value)) {
+                    showError(usernameError, '用户名必须为4-20位字母或数字');
+                } else {
+                    clearError(usernameError);
+                }
+            });
+
+            regEmail.addEventListener('input', () => {
+                if (regEmail.value && !validateEmail(regEmail.value)) {
+                    showError(emailError, '请输入有效的邮箱地址');
+                } else {
+                    clearError(emailError);
+                }
+            });
+
+            regPassword.addEventListener('input', () => {
+                if (regPassword.value && regPassword.value.length < 6) {
+                    showError(passwordError, '密码至少需要6位字符');
+                } else {
+                    clearError(passwordError);
+                }
+                if (regConfirm.value && regPassword.value !== regConfirm.value) {
+                    showError(confirmError, '两次密码输入不一致');
+                } else {
+                    clearError(confirmError);
+                }
+            });
+
+            regConfirm.addEventListener('input', () => {
+                if (regConfirm.value && regPassword.value !== regConfirm.value) {
+                    showError(confirmError, '两次密码输入不一致');
+                } else {
+                    clearError(confirmError);
+                }
+            });
+
+            // ---- 提交注册表单 ----
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                // 获取输入值并去除首尾空格
+                const username = regUsername.value.trim();
+                const email = regEmail.value.trim();
+                const password = regPassword.value;
+                const confirm = regConfirm.value;
+
+                // 各项验证标记
+                let isValid = true;
+
+                // 验证用户名
+                if (!username) {
+                    showError(usernameError, '请输入用户名');
+                    isValid = false;
+                } else if (!validateUsername(username)) {
+                    showError(usernameError, '用户名必须为4-20位字母或数字');
+                    isValid = false;
+                } else {
+                    clearError(usernameError);
+                }
+
+                // 验证邮箱
+                if (!email) {
+                    showError(emailError, '请输入邮箱');
+                    isValid = false;
+                } else if (!validateEmail(email)) {
+                    showError(emailError, '请输入有效的邮箱地址');
+                    isValid = false;
+                } else {
+                    clearError(emailError);
+                }
+
+                // 验证密码
+                if (!password) {
+                    showError(passwordError, '请输入密码');
+                    isValid = false;
+                } else if (password.length < 6) {
+                    showError(passwordError, '密码至少需要6位字符');
+                    isValid = false;
+                } else {
+                    clearError(passwordError);
+                }
+
+                // 验证确认密码
+                if (!confirm) {
+                    showError(confirmError, '请确认密码');
+                    isValid = false;
+                } else if (password !== confirm) {
+                    showError(confirmError, '两次密码输入不一致');
+                    isValid = false;
+                } else {
+                    clearError(confirmError);
+                }
+
+                // 任意一项验证不通过则阻止提交
+                if (!isValid) return;
+
+                // 从 localStorage 读取已有用户列表
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+                // 检查用户名是否已被注册
+                if (users.some(u => u.username === username)) {
+                    showError(usernameError, '该用户名已被注册');
+                    return;
+                }
+
+                // 检查邮箱是否已被注册
+                if (users.some(u => u.email === email)) {
+                    showError(emailError, '该邮箱已被注册');
+                    return;
+                }
+
+                // 构造新用户对象并存入列表
+                users.push({ username, email, password });
+                localStorage.setItem('users', JSON.stringify(users));
+
+                // 弹出注册成功提示
+                alert('注册成功！请登录。');
+
+                // 跳转到登录页面
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+
+</body>
+</html>

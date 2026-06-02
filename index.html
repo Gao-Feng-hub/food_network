@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>美食探索 - Food Network</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ===== 顶部导航栏 ===== -->
+    <header class="header">
+        <nav class="navbar">
+            <!-- 网站 Logo -->
+            <div class="logo">
+                <span class="logo-icon">🍳</span>
+                <span class="logo-text">美食探索</span>
+            </div>
+            <!-- 导航链接 -->
+            <ul class="nav-links">
+                <li><a href="#home" class="nav-link active">首页</a></li>
+                <li><a href="#foods" class="nav-link">美食推荐</a></li>
+                <li><a href="#about" class="nav-link">关于我们</a></li>
+                <li><a href="#contact" class="nav-link">联系我们</a></li>
+                <li><a href="html/records.html" class="nav-link">提交记录</a></li>
+                <!-- 登录/用户状态，由 JS 动态渲染 -->
+                <li class="nav-auth" id="navAuth"></li>
+            </ul>
+            <!-- 移动端汉堡菜单 -->
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===== 轮播图区域 ===== -->
+    <section id="home" class="carousel-section">
+        <div class="carousel-container">
+            <div class="carousel-track">
+                <div class="carousel-slide active">
+                    <img src="images/carousel-1.svg" alt="舌尖上的中国">
+                    <div class="carousel-caption">
+                        <h2>舌尖上的中国</h2>
+                        <p>品味千年饮食文化的魅力</p>
+                    </div>
+                </div>
+                <div class="carousel-slide">
+                    <img src="images/carousel-2.svg" alt="环球美食之旅">
+                    <div class="carousel-caption">
+                        <h2>环球美食之旅</h2>
+                        <p>从街头小吃到米其林星级餐厅</p>
+                    </div>
+                </div>
+                <div class="carousel-slide">
+                    <img src="images/carousel-3.svg" alt="美食艺术生活">
+                    <div class="carousel-caption">
+                        <h2>美食艺术生活</h2>
+                        <p>用美食点亮每一天的生活</p>
+                    </div>
+                </div>
+            </div>
+            <!-- 轮播图切换按钮 -->
+            <button class="carousel-btn carousel-prev">&lt;</button>
+            <button class="carousel-btn carousel-next">&gt;</button>
+            <!-- 轮播图指示点 -->
+            <div class="carousel-dots">
+                <span class="dot active" data-index="0"></span>
+                <span class="dot" data-index="1"></span>
+                <span class="dot" data-index="2"></span>
+            </div>
+        </div>
+        <!-- 首页中央文字 -->
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <h1 class="hero-title">探索美味世界</h1>
+                <p class="hero-subtitle">品味各地美食，感受舌尖上的艺术</p>
+                <a href="#foods" class="btn btn-primary">立即探索</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 美食推荐区域 ===== -->
+    <section id="foods" class="food-section">
+        <div class="container">
+            <h2 class="section-title">精选美食</h2>
+            <p class="section-subtitle">每一道菜都是匠心之作</p>
+            
+            <!-- 美食分类筛选按钮 -->
+            <div class="food-categories">
+                <button class="category-btn active" data-category="all">全部</button>
+                <button class="category-btn" data-category="chinese">中式</button>
+                <button class="category-btn" data-category="western">西式</button>
+                <button class="category-btn" data-category="japanese">日式</button>
+            </div>
+
+            <!-- 美食卡片网格 -->
+            <div class="food-grid">
+                <div class="food-card" data-category="chinese">
+                    <div class="food-image">
+                        <img src="images/kung-pao.svg" alt="宫保鸡丁">
+                        <div class="food-overlay">
+                            <button class="add-to-favorite">❤️</button>
+                        </div>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-name">宫保鸡丁</h3>
+                        <p class="food-desc">四川经典名菜，鸡肉鲜嫩，花生酥脆，微辣开胃</p>
+                        <div class="food-meta">
+                            <span class="food-tag">川菜</span>
+                            <span class="food-rating">⭐ 4.8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-card" data-category="western">
+                    <div class="food-image">
+                        <img src="images/steak.svg" alt="牛排">
+                        <div class="food-overlay">
+                            <button class="add-to-favorite">❤️</button>
+                        </div>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-name">香煎牛排</h3>
+                        <p class="food-desc">精选澳洲和牛，外焦里嫩，搭配时蔬和黑椒汁</p>
+                        <div class="food-meta">
+                            <span class="food-tag">西餐</span>
+                            <span class="food-rating">⭐ 4.9</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-card" data-category="japanese">
+                    <div class="food-image">
+                        <img src="images/sushi.svg" alt="寿司">
+                        <div class="food-overlay">
+                            <button class="add-to-favorite">❤️</button>
+                        </div>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-name">三文鱼寿司</h3>
+                        <p class="food-desc">新鲜挪威三文鱼，搭配醋饭和芥末，入口即化</p>
+                        <div class="food-meta">
+                            <span class="food-tag">日料</span>
+                            <span class="food-rating">⭐ 4.7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-card" data-category="chinese">
+                    <div class="food-image">
+                        <img src="images/hotpot.svg" alt="火锅">
+                        <div class="food-overlay">
+                            <button class="add-to-favorite">❤️</button>
+                        </div>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-name">四川火锅</h3>
+                        <p class="food-desc">麻辣鲜香，牛油锅底，涮遍天下食材</p>
+                        <div class="food-meta">
+                            <span class="food-tag">川菜</span>
+                            <span class="food-rating">⭐ 4.9</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-card" data-category="western">
+                    <div class="food-image">
+                        <img src="images/pizza.svg" alt="披萨">
+                        <div class="food-overlay">
+                            <button class="add-to-favorite">❤️</button>
+                        </div>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-name">意大利披萨</h3>
+                        <p class="food-desc">手工薄饼，新鲜番茄酱，马苏里拉芝士拉丝</p>
+                        <div class="food-meta">
+                            <span class="food-tag">西餐</span>
+                            <span class="food-rating">⭐ 4.6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-card" data-category="japanese">
+                    <div class="food-image">
+                        <img src="images/ramen.svg" alt="拉面">
+                        <div class="food-overlay">
+                            <button class="add-to-favorite">❤️</button>
+                        </div>
+                    </div>
+                    <div class="food-info">
+                        <h3 class="food-name">豚骨拉面</h3>
+                        <p class="food-desc">浓郁猪骨汤，劲道面条，叉烧肉鲜嫩多汁</p>
+                        <div class="food-meta">
+                            <span class="food-tag">日料</span>
+                            <span class="food-rating">⭐ 4.8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 关于我们区域 ===== -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2 class="section-title">关于我们</h2>
+                    <p class="about-paragraph">
+                        美食探索致力于为您发现世界各地最地道的美味佳肴。我们的团队由资深美食家组成，遍访全球各地，只为寻找那些令人难忘的味道。
+                    </p>
+                    <p class="about-paragraph">
+                        从街头小吃到米其林星级餐厅，我们用心记录每一道菜的故事，让您在家也能感受到世界各地的美食文化。
+                    </p>
+                    <!-- 数据统计 -->
+                    <div class="about-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">500+</span>
+                            <span class="stat-label">美食推荐</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">50+</span>
+                            <span class="stat-label">覆盖国家</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">10万+</span>
+                            <span class="stat-label">美食爱好者</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <img src="images/about.svg" alt="美食集锦">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 联系我们区域 ===== -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">联系我们</h2>
+            <p class="section-subtitle">分享您的美食故事</p>
+            
+            <div class="contact-form-container">
+                <!-- 未登录时显示的提示遮罩，JS 会动态控制显示/隐藏 -->
+                <div class="contact-login-tip" id="contactLoginTip">
+                    <span class="tip-icon">🔒</span>
+                    <h3>需要登录</h3>
+                    <p>请先登录后再提交留言</p>
+                    <a href="html/login.html?redirect=../index.html#contact" class="btn btn-primary">去登录</a>
+            <a href="html/register.html" class="btn btn-secondary">去注册</a>
+                </div>
+
+                <!-- 联系表单 -->
+                <form class="contact-form" id="contactForm">
+                    <div class="form-group">
+                        <input type="text" id="name" placeholder="您的姓名" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" placeholder="电子邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="message" placeholder="分享您的美食故事..." rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 页脚 ===== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <span class="logo-icon">🍳</span>
+                    <span class="logo-text">美食探索</span>
+                </div>
+                <p class="footer-text">让美食连接世界</p>
+                <div class="footer-links">
+                    <a href="#home">首页</a>
+                    <a href="#foods">美食推荐</a>
+                    <a href="#about">关于我们</a>
+                    <a href="#contact">联系我们</a>
+                    <a href="html/records.html">提交记录</a>
+                </div>
+                <p class="footer-copyright">© 2024 美食探索. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <div class="back-to-top" id="backToTop">↑</div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

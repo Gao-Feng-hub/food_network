@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>提交记录 - 美食探索</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body class="records-page">
+
+    <!-- ===== 顶部导航栏 ===== -->
+    <header class="header">
+        <nav class="navbar">
+            <!-- 网站 Logo -->
+            <div class="logo" onclick="location.href='../index.html'">
+                <span class="logo-icon">🍳</span>
+                <span class="logo-text">美食探索</span>
+            </div>
+            <!-- 导航链接 + 登录状态 -->
+            <ul class="nav-links">
+                <li><a href="../index.html" class="nav-link">首页</a></li>
+                <li><a href="records.html" class="nav-link active">提交记录</a></li>
+                <!-- 登录/用户状态，由 JS 动态渲染 -->
+                <li class="nav-auth" id="navAuth"></li>
+            </ul>
+            <!-- 移动端汉堡菜单 -->
+            <div class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===== 页面标题区域 ===== -->
+    <section class="records-hero">
+        <div class="container">
+            <h1 class="records-title">联系我们 · 提交记录</h1>
+            <p class="records-subtitle">查看所有访客的留言反馈</p>
+        </div>
+    </section>
+
+    <!-- ===== 记录列表区域 ===== -->
+    <section class="records-section">
+        <div class="container">
+            <!-- 顶部工具栏 -->
+            <div class="records-toolbar">
+                <span class="records-count" id="recordsCount">共 0 条记录</span>
+                <div class="records-actions">
+                    <button class="btn btn-secondary" id="refreshBtn">刷新</button>
+                    <button class="btn btn-danger" id="clearBtn">清空全部</button>
+                </div>
+            </div>
+            <!-- 记录列表容器 -->
+            <div class="records-list" id="recordsList">
+                <!-- 空状态提示 -->
+                <div class="records-empty">
+                    <span class="empty-icon">📭</span>
+                    <p>暂无提交记录</p>
+                    <p class="empty-hint">快去首页联系表单提交留言吧</p>
+                    <a href="../index.html#contact" class="btn btn-primary">去留言</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 页脚 ===== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <span class="logo-icon">🍳</span>
+                    <span class="logo-text">美食探索</span>
+                </div>
+                <p class="footer-text">让美食连接世界</p>
+                <div class="footer-links">
+                    <a href="../index.html">首页</a>
+                    <a href="records.html">提交记录</a>
+                </div>
+                <p class="footer-copyright">© 2024 美食探索. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <div class="back-to-top visible" id="backToTop">↑</div>
+
+    <script>
+        /* ===== 页面加载完成后执行 ===== */
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ---- DOM 元素引用 ----
+            const recordsList = document.getElementById('recordsList');
+            const recordsCount = document.getElementById('recordsCount');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const menuToggle = document.querySelector('.menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            const navAuth = document.getElementById('navAuth');
+
+            // 记录哪些评论的回复区域是展开状态（key = recordId）
+            const openReplies = new Set();
+
+            /**
+             * 获取当前登录用户
+             */
+            function getCurrentUser() {
+                const userData = localStorage.getItem('currentUser');
+                return userData ? JSON.parse(userData) : null;
+            }
+
+            /**
+             * 更新导航栏登录/用户状态
+             */
+            function updateAuthUI() {
+                const user = getCurrentUser();
+                if (user) {
+                    navAuth.innerHTML = `
+                        <div class="nav-user-info">
+                            <span class="nav-user-avatar">${user.username.charAt(0)}</span>
+                            <span class="nav-user-name">${user.username}</span>
+                            <button class="nav-logout-btn" id="logoutBtn">退出</button>
+                        </div>
+                    `;
+                    document.getElementById('logoutBtn').addEventListener('click', () => {
+                        localStorage.removeItem('currentUser');
+                        window.location.reload();
+                    });
+                } else {
+                    navAuth.innerHTML = `
+                        <div class="nav-auth-links">
+                            <a href="login.html" class="nav-auth-link">登录</a>
+                            <a href="register.html" class="nav-auth-link nav-auth-register">注册</a>
+                        </div>
+                    `;
+                }
+            }
+
+            /**
+             * 转义 HTML
+             */
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            /**
+             * 加载并渲染所有记录及回复
+             */
+            function loadRecords() {
+                const records = JSON.parse(localStorage.getItem('contactRecords') || '[]');
+                recordsCount.textContent = `共 ${records.length} 条记录`;
+
+                if (records.length === 0) {
+                    recordsList.innerHTML = `
+                        <div class="records-empty">
+                            <span class="empty-icon">📭</span>
+                            <p>暂无提交记录</p>
+                            <p class="empty-hint">快去首页联系表单提交留言吧</p>
+                            <a href="../index.html#contact" class="btn btn-primary">去留言</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                records.forEach((record) => {
+                    if (!record.replies) record.replies = [];
+
+                    const repliesCount = record.replies.length;
+                    const isOpen = openReplies.has(record.id);
+
+                    // 回复按时间倒序排列（最新在上）
+                    const sortedReplies = [...record.replies].reverse();
+
+                    // 渲染所有回复（所有回复都在同一级）
+                    const repliesHtml = sortedReplies.map(r => {
+                        const replyToText = r.replyTo
+                            ? `<span class="reply-to-text">回复了 <strong>${escapeHtml(r.replyTo)}</strong></span>`
+                            : '';
+                        return `
+                            <div class="reply-item">
+                                <div class="reply-header">
+                                    <div class="reply-author-row">
+                                        <span class="reply-avatar">${escapeHtml(r.author.charAt(0))}</span>
+                                        <span class="reply-author">${escapeHtml(r.author)}</span>
+                                        ${replyToText}
+                                        <span class="reply-date">${r.date}</span>
+                                    </div>
+                                    <div class="reply-actions">
+                                        <button class="reply-btn" data-record-id="${record.id}" data-reply-author="${escapeHtml(r.author)}" title="回复此条">回复</button>
+                                        <button class="reply-delete" data-record-id="${record.id}" data-reply-id="${r.id}" title="删除">×</button>
+                                    </div>
+                                </div>
+                                <div class="reply-body">
+                                    <p>${escapeHtml(r.content)}</p>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    html += `
+                        <div class="record-card">
+                            <div class="record-header">
+                                <div class="record-avatar">${escapeHtml(record.name.charAt(0))}</div>
+                                <div class="record-meta">
+                                    <span class="record-name">${escapeHtml(record.name)}</span>
+                                    <span class="record-email">${escapeHtml(record.email)}</span>
+                                </div>
+                                <span class="record-date">${record.date}</span>
+                                <div class="record-header-actions">
+                                    <button class="reply-btn record-reply-btn" data-record-id="${record.id}" data-reply-author="" title="回复">回复</button>
+                                    <button class="record-delete" data-id="${record.id}" title="删除此条留言">×</button>
+                                </div>
+                            </div>
+                            <div class="record-body">
+                                <p>${escapeHtml(record.message)}</p>
+                            </div>
+                            <div class="record-reply-toggle ${repliesCount > 0 ? 'has-replies' : ''}" data-id="${record.id}">
+                                <span class="toggle-icon">${isOpen ? '▼' : '▶'}</span>
+                                <span class="toggle-text">${repliesCount} 条回复</span>
+                            </div>
+                            <div class="record-replies ${isOpen ? 'open' : ''}" id="replies-${record.id}">
+                                ${repliesHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                recordsList.innerHTML = html;
+
+                // ---- 恢复展开状态 ----
+                openReplies.forEach(id => {
+                    const el = document.getElementById(`replies-${id}`);
+                    if (el) {
+                        el.classList.add('open');
+                        el.style.maxHeight = el.scrollHeight + 'px';
+                    }
+                });
+
+                // ---- 绑定事件：删除记录 ----
+                document.querySelectorAll('.record-delete').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const id = parseInt(this.getAttribute('data-id'));
+                        deleteRecord(id);
+                    });
+                });
+
+                // ---- 绑定事件：展开/收起回复 ----
+                document.querySelectorAll('.record-reply-toggle').forEach(toggle => {
+                    toggle.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        toggleReplies(id);
+                    });
+                });
+
+                // ---- 绑定事件：点击「回复」按钮（记录标题 + 回复列表） ----
+                document.querySelectorAll('.reply-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const recordId = parseInt(this.getAttribute('data-record-id'));
+                        const replyAuthor = this.getAttribute('data-reply-author') || null;
+                        openReplyModal(recordId, replyAuthor);
+                    });
+                });
+
+                // ---- 绑定事件：删除回复 ----
+                document.querySelectorAll('.reply-delete').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const recordId = parseInt(this.getAttribute('data-record-id'));
+                        const replyId = parseInt(this.getAttribute('data-reply-id'));
+                        deleteReply(recordId, replyId);
+                    });
+                });
+            }
+
+            /**
+             * 展开/收起某条记录的回复区（不改变 openReplies 记录）
+             */
+            function toggleReplies(recordId) {
+                const repliesEl = document.getElementById(`replies-${recordId}`);
+                const toggle = document.querySelector(`.record-reply-toggle[data-id="${recordId}"]`);
+                if (!repliesEl || !toggle) return;
+
+                const isOpen = repliesEl.classList.contains('open');
+                if (isOpen) {
+                    repliesEl.classList.remove('open');
+                    repliesEl.style.maxHeight = '0';
+                    toggle.querySelector('.toggle-icon').textContent = '▶';
+                    openReplies.delete(recordId);
+                } else {
+                    repliesEl.classList.add('open');
+                    repliesEl.style.maxHeight = repliesEl.scrollHeight + 'px';
+                    toggle.querySelector('.toggle-icon').textContent = '▼';
+                    openReplies.add(recordId);
+                }
+            }
+
+            /**
+             * 打开回复弹窗
+             * @param {number} recordId    - 被回复的记录 ID
+             * @param {string|null} replyTo - 被回复的用户名（null = 回复原评论）
+             */
+            function openReplyModal(recordId, replyTo) {
+                const user = getCurrentUser();
+                if (!user) {
+                    showToast('请先登录后再回复');
+                    return;
+                }
+
+                // 获取被回复者名称用于弹窗标题
+                const targetName = replyTo || (() => {
+                    const records = JSON.parse(localStorage.getItem('contactRecords') || '[]');
+                    const record = records.find(r => r.id === recordId);
+                    return record ? record.name : '该评论';
+                })();
+
+                // 构建弹窗
+                const overlay = document.createElement('div');
+                overlay.className = 'reply-modal-overlay';
+
+                overlay.innerHTML = `
+                    <div class="reply-modal">
+                        <div class="reply-modal-header">
+                            <span class="reply-modal-title">回复 ${escapeHtml(targetName)}</span>
+                            <button class="reply-modal-close">×</button>
+                        </div>
+                        <div class="reply-modal-body">
+                            <textarea class="reply-modal-input" placeholder="写下你的回复..." rows="4"></textarea>
+                        </div>
+                        <div class="reply-modal-footer">
+                            <button class="btn btn-secondary reply-modal-cancel">取消</button>
+                            <button class="btn btn-primary reply-modal-send">发送</button>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(overlay);
+
+                // 弹窗飞入动画
+                setTimeout(() => overlay.classList.add('active'), 10);
+
+                const textarea = overlay.querySelector('.reply-modal-input');
+                textarea.focus();
+
+                // 关闭弹窗
+                function closeModal() {
+                    overlay.classList.remove('active');
+                    setTimeout(() => overlay.remove(), 300);
+                }
+
+                overlay.querySelector('.reply-modal-close').addEventListener('click', closeModal);
+                overlay.querySelector('.reply-modal-cancel').addEventListener('click', closeModal);
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) closeModal();
+                });
+
+                // 发送回复
+                overlay.querySelector('.reply-modal-send').addEventListener('click', () => {
+                    const content = textarea.value.trim();
+                    if (!content) {
+                        showToast('请输入回复内容');
+                        return;
+                    }
+                    addReply(recordId, content, replyTo);
+                    closeModal();
+                });
+
+                // Enter 发送
+                textarea.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        overlay.querySelector('.reply-modal-send').click();
+                    }
+                });
+
+                // ESC 关闭
+                document.addEventListener('keydown', function handler(e) {
+                    if (e.key === 'Escape') {
+                        closeModal();
+                        document.removeEventListener('keydown', handler);
+                    }
+                });
+            }
+
+            /**
+             * 添加回复
+             * @param {number} recordId - 记录 ID
+             * @param {string} content  - 回复内容
+             * @param {string|null} replyTo - 被回复的用户名
+             */
+            function addReply(recordId, content, replyTo) {
+                const user = getCurrentUser();
+                const author = user ? user.username : '匿名用户';
+
+                const records = JSON.parse(localStorage.getItem('contactRecords') || '[]');
+                const record = records.find(r => r.id === recordId);
+                if (!record) return;
+
+                if (!record.replies) record.replies = [];
+
+                record.replies.push({
+                    id: Date.now(),
+                    author: author,
+                    content: content,
+                    date: new Date().toLocaleString('zh-CN'),
+                    replyTo: replyTo || null
+                });
+
+                localStorage.setItem('contactRecords', JSON.stringify(records));
+
+                // 确保回复区展开后重新加载
+                openReplies.add(recordId);
+                loadRecords();
+                showToast('回复成功');
+            }
+
+            /**
+             * 删除一条回复（不折叠回复区）
+             */
+            function deleteReply(recordId, replyId) {
+                let records = JSON.parse(localStorage.getItem('contactRecords') || '[]');
+                const record = records.find(r => r.id === recordId);
+                if (!record || !record.replies) return;
+
+                record.replies = record.replies.filter(r => r.id !== replyId);
+                localStorage.setItem('contactRecords', JSON.stringify(records));
+
+                // 保持展开状态不变
+                loadRecords();
+                showToast('已删除该条回复');
+            }
+
+            /**
+             * 删除整条记录
+             */
+            function deleteRecord(id) {
+                let records = JSON.parse(localStorage.getItem('contactRecords') || '[]');
+                records = records.filter(r => r.id !== id);
+                localStorage.setItem('contactRecords', JSON.stringify(records));
+                openReplies.delete(id);
+                loadRecords();
+                showToast('已删除该条记录');
+            }
+
+            /**
+             * 清空所有记录
+             */
+            function clearAllRecords() {
+                const records = JSON.parse(localStorage.getItem('contactRecords') || '[]');
+                if (records.length === 0) return;
+
+                if (confirm('确定要清空所有提交记录吗？此操作不可撤销。')) {
+                    localStorage.setItem('contactRecords', '[]');
+                    openReplies.clear();
+                    loadRecords();
+                    showToast('已清空所有记录');
+                }
+            }
+
+            /**
+             * Toast 提示
+             */
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.textContent = message;
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 100px;
+                    right: 30px;
+                    padding: 15px 25px;
+                    border-radius: 10px;
+                    color: white;
+                    font-weight: 500;
+                    z-index: 10000;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    transform: translateX(120%);
+                    transition: transform 0.3s ease;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                `;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.style.transform = 'translateX(0)', 10);
+                setTimeout(() => {
+                    toast.style.transform = 'translateX(120%)';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2500);
+            }
+
+            // ---- 移动端菜单 ----
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                menuToggle.classList.toggle('active');
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('active');
+                    menuToggle.classList.remove('active');
+                });
+            });
+
+            // ---- 工具栏事件 ----
+            refreshBtn.addEventListener('click', loadRecords);
+            clearBtn.addEventListener('click', clearAllRecords);
+
+            // ---- 返回顶部 ----
+            const backToTop = document.getElementById('backToTop');
+            backToTop.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // ---- 滚动时导航栏效果 ----
+            window.addEventListener('scroll', () => {
+                const header = document.querySelector('.header');
+                if (window.scrollY > 100) {
+                    header.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.15)';
+                    header.style.background = 'rgba(255, 255, 255, 0.98)';
+                } else {
+                    header.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+                    header.style.background = 'rgba(255, 255, 255, 0.95)';
+                }
+                if (window.scrollY > 500) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            });
+
+            // ---- 初始化 ----
+            updateAuthUI();
+            loadRecords();
+        });
+    </script>
+
+</body>
+</html>
